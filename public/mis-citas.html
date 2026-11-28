@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Citas - Vet San Francisco</title>
+    <!-- CSS con ruta relativa limpia -->
+    <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">🐾 Vet San Francisco</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="servicios.html">Servicios</a></li>
+                <li><a href="agendar.html">Agendar Cita</a></li>
+                <li><a href="mis-citas.html" class="active">Mis Citas</a></li>
+                <li><a href="login.html">Iniciar Sesión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container" style="padding: 2rem; max-width: 800px; margin: 0 auto;">
+        <h1 style="text-align: center; color: #2c3e50; margin-bottom: 1.5rem;">Mis Citas Reservadas</h1>
+        
+        <div id="mensaje-estado" style="text-align: center; font-weight: bold; margin-bottom: 1rem;">Cargando tus citas...</div>
+
+        <!-- Contenedor donde se listarán las citas dinámicamente -->
+        <div id="lista-citas" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+    </main>
+
+    <!-- Script modular externo para la lógica de visualización y cancelación -->
+    <script type="module" src="./assets/js/mis-citas.js"></script>
+</body>
+</html>
