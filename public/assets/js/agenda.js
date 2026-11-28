@@ -19,7 +19,7 @@ async function cargarDatosFormulario() {
             selectServicio.innerHTML += `<option value="${doc.id}">${data.nombre} ($${data.precio} - ${data.duracionMinutos} min)</option>`;
         });
 
-        // 2. Cargar recursos (doctores) desde Firestore
+        // 2. Cargar recursos doctores desde Firestore
         const recSnapshot = await getDocs(collection(db, "recursos"));
         selectRecurso.innerHTML = '<option value="">-- Seleccione un profesional --</option>';
         recSnapshot.forEach((doc) => {
@@ -30,7 +30,7 @@ async function cargarDatosFormulario() {
         });
     } catch (error) {
         console.error("Error al cargar los datos:", error);
-        mensajeEstado.style.color = "red";
+        mensajeEstado.className = "msg-error";
         mensajeEstado.innerText = "Error al conectar con la base de datos.";
     }
 }
@@ -49,7 +49,7 @@ function horaAMinutos(horaStr) {
 
 formAgendar.addEventListener('submit', async (e) => {
     e.preventDefault();
-    mensajeEstado.style.color = "#2c3e50";
+    mensajeEstado.className = "msg-normal";
     mensajeEstado.innerText = "Verificando disponibilidad...";
 
     const servicioId = selectServicio.value;
@@ -79,7 +79,7 @@ formAgendar.addEventListener('submit', async (e) => {
         });
 
         if (hayCruce) {
-            mensajeEstado.style.color = "red";
+            mensajeEstado.className = "msg-error";
             mensajeEstado.innerText = "❌ El profesional seleccionado ya tiene una reserva en ese horario. Por favor elija otra hora.";
             return;
         }
@@ -95,13 +95,13 @@ formAgendar.addEventListener('submit', async (e) => {
             creadoEn: new Date().toISOString()
         });
 
-        mensajeEstado.style.color = "green";
+        mensajeEstado.className = "msg-exito";
         mensajeEstado.innerText = "¡Cita reservada y confirmada con éxito!";
         formAgendar.reset();
 
     } catch (error) {
         console.error("Error al registrar:", error);
-        mensajeEstado.style.color = "red";
+        mensajeEstado.className = "msg-error";
         mensajeEstado.innerText = "Error al procesar la reserva.";
     }
 });

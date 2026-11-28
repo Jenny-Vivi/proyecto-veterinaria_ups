@@ -21,39 +21,39 @@
         </nav>
     </header>
 
-    <main class="container" style="padding: 2rem; max-width: 600px; margin: 0 auto;">
-        <h1 style="text-align: center; color: #2c3e50; margin-bottom: 1.5rem;">Agendar Nueva Cita</h1>
+    <main class="container-agendar">
+        <h1>Agendar Nueva Cita</h1>
         
-        <form id="form-agendar" style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <form id="form-agendar" class="form-card">
             
-            <div style="margin-bottom: 1rem;">
-                <label for="select-servicio" style="display: block; font-weight: bold; margin-bottom: 0.5rem;">Seleccione el Servicio:</label>
-                <select id="select-servicio" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+            <div class="form-group">
+                <label for="select-servicio">Seleccione el Servicio:</label>
+                <select id="select-servicio" required>
                     <option value="">Cargando servicios...</option>
                 </select>
             </div>
 
-            <div style="margin-bottom: 1rem;">
-                <label for="select-recurso" style="display: block; font-weight: bold; margin-bottom: 0.5rem;">Profesional (Recurso):</label>
-                <select id="select-recurso" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+            <div class="form-group">
+                <label for="select-recurso">Profesional (Recurso):</label>
+                <select id="select-recurso" required>
                     <option value="">Cargando profesionales...</option>
                 </select>
             </div>
 
-            <div style="margin-bottom: 1rem;">
-                <label for="input-fecha" style="display: block; font-weight: bold; margin-bottom: 0.5rem;">Fecha de la Cita:</label>
-                <input type="date" id="input-fecha" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+            <div class="form-group">
+                <label for="input-fecha">Fecha de la Cita:</label>
+                <input type="date" id="input-fecha" required>
             </div>
 
-            <div style="margin-bottom: 1.5rem;">
-                <label for="input-hora" style="display: block; font-weight: bold; margin-bottom: 0.5rem;">Hora de Inicio:</label>
-                <input type="time" id="input-hora" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+            <div class="form-group">
+                <label for="input-hora">Hora de Inicio:</label>
+                <input type="time" id="input-hora" required>
             </div>
 
-            <button type="submit" style="width: 100%; background: #1abc9c; color: white; padding: 0.75rem; border: none; border-radius: 4px; font-size: 1rem; font-weight: bold; cursor: pointer;">Confirmar Reserva</button>
+            <button type="submit" class="btn-submit">Confirmar Reserva</button>
         </form>
 
-        <div id="mensaje-estado" style="margin-top: 1rem; text-align: center; font-weight: bold;"></div>
+        <div id="mensaje-estado"></div>
     </main>
 
     <!-- Script modular externo llamando a tu archivo agenda.js -->

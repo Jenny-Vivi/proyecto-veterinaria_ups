@@ -1,5 +1,5 @@
 import { db } from './firebase-config.js';
-import { collection, getDocs, doc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { collection, getDocs, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const listaCitasContainer = document.getElementById('lista-citas');
 const mensajeEstado = document.getElementById('mensaje-estado');
@@ -8,7 +8,6 @@ async function cargarMisCitas() {
     try {
         mensajeEstado.innerText = "Cargando tus citas...";
         
-        // Consultamos las reservas del cliente de prueba (o puedes filtrar por usuario autenticado más adelante)
         const reservasRef = collection(db, "reservas");
         const querySnapshot = await getDocs(reservasRef);
 
@@ -21,37 +20,25 @@ async function cargarMisCitas() {
 
             totalCitas++;
 
-            // Creamos una tarjeta visual para cada cita
+            // tarjeta asignandole clases CSS 
             const tarjeta = document.createElement('div');
-            tarjeta.style.background = "white";
-            tarjeta.style.padding = "1.5rem";
-            tarjeta.style.borderRadius = "8px";
-            tarjeta.style.boxShadow = "0 4px 6px rgba(0,0,0,0.1)";
-            tarjeta.style.display = "flex";
-            tarjeta.style.justifyContent = "space-between";
-            tarjeta.style.alignItems = "center";
+            tarjeta.classList.add('tarjeta-cita');
 
-            const estadoColor = data.estado === "CONFIRMADA" ? "#27ae60" : "#c0392b";
+            const claseEstado = data.estado === "CONFIRMADA" ? "estado-confirmada" : "estado-cancelada";
 
             tarjeta.innerHTML = `
-                <div>
+                <div class="info-cita">
                     <p><strong>Fecha:</strong> ${data.fecha}</p>
                     <p><strong>Horario:</strong> ${data.horaInicio} - ${data.horaFin}</p>
-                    <p><strong>Estado:</strong> <span style="color: ${estadoColor}; font-weight: bold;">${data.estado}</span></p>
+                    <p><strong>Estado:</strong> <span class="${claseEstado}">${data.estado}</span></p>
                 </div>
             `;
 
-            // Si está confirmada, permitimos cancelar la cita según las reglas de la Fase I
+            //  boton 
             if (data.estado === "CONFIRMADA") {
                 const btnCancelar = document.createElement('button');
                 btnCancelar.innerText = "Cancelar Cita";
-                btnCancelar.style.background = "#e74c3c";
-                btnCancelar.style.color = "white";
-                btnCancelar.style.border = "none";
-                btnCancelar.style.padding = "0.5rem 1rem";
-                btnCancelar.style.borderRadius = "4px";
-                btnCancelar.style.cursor = "pointer";
-                btnCancelar.style.fontWeight = "bold";
+                btnCancelar.classList.add('btn-cancelar');
 
                 btnCancelar.addEventListener('click', async () => {
                     if (confirm("¿Estás seguro de que deseas cancelar esta cita?")) {
@@ -83,7 +70,7 @@ async function cargarMisCitas() {
 
     } catch (error) {
         console.error("Error al cargar las citas:", error);
-        mensajeEstado.style.color = "red";
+        mensajeEstado.classList.add('error-texto');
         mensajeEstado.innerText = "Error al conectar con la base de datos para cargar las citas.";
     }
 }
