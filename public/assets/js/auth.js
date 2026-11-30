@@ -1,20 +1,35 @@
-// Manejo de sesión compartido: cambia "Iniciar Sesión" por "Salir" en el menú.
-import { auth } from './firebase-config.js';
-import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { app } from "./firebase-config.js";
 
+const auth = getAuth(app);
+
+// Escucha los cambios de estado de autenticacion en tiempo real
 onAuthStateChanged(auth, (user) => {
-    const enlace = document.querySelector('.nav-links a[href="login.html"]');
-    if (!enlace) return;
+  // Se busca el enlace de inicio de sesion
+  const enlaceAuth = document.querySelector('.nav-links a[href="login.html"], .nav-links a[href*="login"], #btn-auth');
 
+  if (enlaceAuth) {
     if (user) {
-        const nombre = user.displayName || user.email.split('@')[0];
-        enlace.textContent = `Salir (${nombre})`;
-        enlace.href = "#";
-        enlace.classList.remove('active');
-        enlace.onclick = async (e) => {
-            e.preventDefault();
-            await signOut(auth);
-            window.location.href = "index.html";
-        };
+      // SI ESTA LOGUEADO: Transformamos el boton en Salir y se muestra su nombre/correo
+      const nombreUsuario = user.email ? user.email.split('@')[0] : "Usuario";
+      enlaceAuth.textContent = `Salir (${nombreUsuario})`;
+      enlaceAuth.href = "#";
+      
+      // Se previene la navegacion por defecto y se ejecuta el cierre de sesion
+      enlaceAuth.onclick = async (e) => {
+        e.preventDefault();
+        try {
+          await signOut(auth);
+          window.location.href = "index.html"; // Redirigir al home al salir
+        } catch (error) {
+          console.error("Error al cerrar sesión:", error);
+        }
+      };
+    } else {
+      // SI NO ESTA LOGUEADO: Se Asegura que el boton diga Iniciar Sesion y apunte al login
+      enlaceAuth.textContent = "Iniciar Sesión";
+      enlaceAuth.href = "login.html";
+      enlaceAuth.onclick = null; // Limpiamos eventos previos
     }
+  }
 });

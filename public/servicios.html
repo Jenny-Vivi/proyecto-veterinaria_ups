@@ -13,10 +13,10 @@
             <div class="logo">🐾 Vet San Francisco</div>
             <ul class="nav-links">
                 <li><a href="index.html">Inicio</a></li>
-                <li><a href="servicios.html" class="active">Servicios</a></li>
+                <li><a href="servicios.html">Servicios</a></li>
                 <li><a href="agendar.html">Agendar Cita</a></li>
                 <li><a href="mis-citas.html">Mis Citas</a></li>
-                <li><a href="login.html">Iniciar Sesión</a></li>
+                <li><a href="login.html" id="btn-auth">Iniciar Sesión</a></li>
             </ul>
         </nav>
     </header>
@@ -26,11 +26,13 @@
         
         <div id="mensaje-estado">Cargando catálogo de servicios...</div>
 
-        <!-- Contenedor donde se mostrarán las tarjetas de servicios dinámicamente -->
+        <!-- Contenedor donde se mostraran las tarjetas de servicios dinamicamente -->
         <div id="grid-servicios"></div>
     </main>
 
-    <!-- Script modular externo para la lógica de servicios -->
+    <!-- Script modular externo para la logica de servicios -->
+    <!-- Scripts Modulares -->
+    <script type="module" src="./assets/js/auth.js"></script>
     <script type="module" src="./assets/js/servicios.js"></script>
 </body>
 </html>

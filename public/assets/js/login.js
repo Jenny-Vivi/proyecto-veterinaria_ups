@@ -70,7 +70,7 @@ formRegistro.addEventListener('submit', async (e) => {
 
         const cred = await createUserWithEmailAndPassword(auth, email, password);
         await updateProfile(cred.user, { displayName: nombre });
-        // Colección "usuarios" según el modelo de datos (rol CLIENTE por defecto)
+        // Coleccion usuarios segun el modelo de datos, rol CLIENTE por defecto
         await setDoc(doc(db, "usuarios", cred.user.uid), {
             uid: cred.user.uid,
             nombre,
@@ -85,7 +85,7 @@ formRegistro.addEventListener('submit', async (e) => {
     }
 });
 
-// Si ya hay sesión, ir directo a agendar
+// Si ya hay sesion, ir directo a agendar
 onAuthStateChanged(auth, (user) => {
     if (user && !mensajeEstado.innerText) window.location.href = "agendar.html";
 });

@@ -1,4 +1,4 @@
-import { db } from './firebase-config.js';
+import { db, auth } from './firebase-config.js';
 import { collection, getDocs, addDoc, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const selectServicio = document.getElementById('select-servicio');
@@ -10,7 +10,7 @@ let serviciosData = {};
 
 async function cargarDatosFormulario() {
     try {
-        // 1. Cargar servicios desde Firestore
+        // Cargar servicios desde Firestore
         const servSnapshot = await getDocs(collection(db, "servicios"));
         selectServicio.innerHTML = '<option value="">-- Seleccione un servicio --</option>';
         servSnapshot.forEach((doc) => {
@@ -19,7 +19,7 @@ async function cargarDatosFormulario() {
             selectServicio.innerHTML += `<option value="${doc.id}">${data.nombre} ($${data.precio} - ${data.duracionMinutos} min)</option>`;
         });
 
-        // 2. Cargar recursos doctores desde Firestore
+        // Cargar recursos doctores desde Firestore
         const recSnapshot = await getDocs(collection(db, "recursos"));
         selectRecurso.innerHTML = '<option value="">-- Seleccione un profesional --</option>';
         recSnapshot.forEach((doc) => {
@@ -52,20 +52,57 @@ formAgendar.addEventListener('submit', async (e) => {
     mensajeEstado.className = "msg-normal";
     mensajeEstado.innerText = "Verificando disponibilidad...";
 
+    // Verificar si el usuario esta autenticado
+    const usuarioActual = auth.currentUser;
+    if (!usuarioActual) {
+        mensajeEstado.className = "msg-error";
+        mensajeEstado.innerText = "❌ Debes iniciar sesión para agendar una cita.";
+        setTimeout(() => window.location.href = "login.html", 1500);
+        return;
+    }
+
     const servicioId = selectServicio.value;
     const recursoId = selectRecurso.value;
-    const fecha = document.getElementById('input-fecha').value;
+    const fecha = document.getElementById('input-fecha').value; // Formato: YYYY-MM-DD
     const horaInicio = document.getElementById('input-hora').value;
     const duracionMinutos = serviciosData[servicioId] || 15;
     const horaFin = calcularHoraFin(horaInicio, duracionMinutos);
 
+    // --- VALIDACION DE DIAS DE LA SEMANA LUNES A SABADO ---
+    const [anio, mes, dia] = fecha.split('-').map(Number);
+    const fechaObjeto = new Date(anio, mes - 1, dia);
+    const diaSemana = fechaObjeto.getDay(); // 0 = Domingo, 1 = Lunes, ..., 6 = Sábado
+
+    if (diaSemana === 0) {
+        mensajeEstado.className = "msg-error";
+        mensajeEstado.innerText = "❌ La veterinaria labora de lunes a sábado. No atendemos los domingos.";
+        return;
+    }
+    // --------------------------------------------------------
+
+    const nuevoInicioMin = horaAMinutos(horaInicio);
+    const nuevoFinMin = horaAMinutos(horaFin);
+
+    // VALIDACION DE HORARIO DE ATENCION DE 08:00 a 21:00
+    const HORA_APERTURA = 8 * 60;   // 08:00 
+    const HORA_CIERRE = 21 * 60;    // 21:00 
+
+    if (nuevoInicioMin < HORA_APERTURA || nuevoFinMin > HORA_CIERRE || nuevoFinMin <= nuevoInicioMin) {
+        mensajeEstado.className = "msg-error";
+        mensajeEstado.innerText = "❌ El horario de atención es de 08:00 a 21:00, incluyendo la duración del servicio.";
+        return;
+    }
+    // ----------------------------------------------------------
+
     try {
         const reservasRef = collection(db, "reservas");
-        const q = query(reservasRef, where("recursoId", "==", recursoId), where("fecha", "==", fecha), where("estado", "==", "CONFIRMADA"));
+        const q = query(
+            reservasRef,
+            where("recursoId", "==", recursoId),
+            where("fecha", "==", fecha),
+            where("estado", "==", "CONFIRMADA")
+        );
         const querySnapshot = await getDocs(q);
-
-        const nuevoInicioMin = horaAMinutos(horaInicio);
-        const nuevoFinMin = horaAMinutos(horaFin);
 
         let hayCruce = false;
         querySnapshot.forEach((doc) => {
@@ -84,6 +121,7 @@ formAgendar.addEventListener('submit', async (e) => {
             return;
         }
 
+        // Guarda la cita usando el correo y UID real del usuario logueado
         await addDoc(reservasRef, {
             servicioId,
             recursoId,
@@ -91,7 +129,8 @@ formAgendar.addEventListener('submit', async (e) => {
             horaInicio,
             horaFin,
             estado: "CONFIRMADA",
-            clienteEmail: "visitante@veterinaria.com",
+            clienteEmail: usuarioActual.email,
+            clienteUid: usuarioActual.uid,
             creadoEn: new Date().toISOString()
         });
 

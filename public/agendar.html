@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agendar Cita - Vet San Francisco</title>
-    <!-- CSS con ruta relativa limpia -->
+    <!-- Estilos globales -->
     <link rel="stylesheet" href="./assets/css/styles.css">
 </head>
 <body>
@@ -14,9 +14,9 @@
             <ul class="nav-links">
                 <li><a href="index.html">Inicio</a></li>
                 <li><a href="servicios.html">Servicios</a></li>
-                <li><a href="agendar.html" class="active">Agendar Cita</a></li>
+                <li><a href="agendar.html">Agendar Cita</a></li>
                 <li><a href="mis-citas.html">Mis Citas</a></li>
-                <li><a href="login.html">Iniciar Sesión</a></li>
+                <li><a href="login.html" id="btn-auth">Iniciar Sesión</a></li>
             </ul>
         </nav>
     </header>
@@ -47,7 +47,9 @@
 
             <div class="form-group">
                 <label for="input-hora">Hora de Inicio:</label>
-                <input type="time" id="input-hora" required>
+                <input type="time" id="input-hora" min="08:00" max="20:00" required>
+                <small>Horario de atención: 08:00 a 21:00</small>
+                <small>Horario: Lunes a Sábado, de 08:00 a 21:00</small
             </div>
 
             <button type="submit" class="btn-submit">Confirmar Reserva</button>
@@ -56,7 +58,14 @@
         <div id="mensaje-estado"></div>
     </main>
 
-    <!-- Script modular externo llamando a tu archivo agenda.js -->
+    <footer>
+        <p>© 2026 Vet San Francisco - Cuenca, Ecuador</p>
+    </footer>
+
+    <!-- Scripts Modulares -->
+    <!-- 1. Autenticación global para el Navbar en todas las páginas -->
+    <script type="module" src="./assets/js/auth.js"></script>
+    <!-- 2. Lógica específica para agendar citas -->
     <script type="module" src="./assets/js/agenda.js"></script>
 </body>
 </html>

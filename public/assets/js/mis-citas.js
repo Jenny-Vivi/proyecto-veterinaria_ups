@@ -1,15 +1,18 @@
-import { db } from './firebase-config.js';
-import { collection, getDocs, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { db, auth } from './firebase-config.js';
+import { collection, getDocs, doc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
 const listaCitasContainer = document.getElementById('lista-citas');
 const mensajeEstado = document.getElementById('mensaje-estado');
 
-async function cargarMisCitas() {
+async function cargarMisCitas(user) {
     try {
         mensajeEstado.innerText = "Cargando tus citas...";
         
+        // Consultar solo las reservas que pertenecen al UID del usuario actual
         const reservasRef = collection(db, "reservas");
-        const querySnapshot = await getDocs(reservasRef);
+        const q = query(reservasRef, where("clienteUid", "==", user.uid));
+        const querySnapshot = await getDocs(q);
 
         listaCitasContainer.innerHTML = "";
         let totalCitas = 0;
@@ -20,7 +23,7 @@ async function cargarMisCitas() {
 
             totalCitas++;
 
-            // tarjeta asignandole clases CSS 
+            // Tarjeta asignando a CSS 
             const tarjeta = document.createElement('div');
             tarjeta.classList.add('tarjeta-cita');
 
@@ -34,7 +37,7 @@ async function cargarMisCitas() {
                 </div>
             `;
 
-            //  boton 
+            // Boton de cancelacion
             if (data.estado === "CONFIRMADA") {
                 const btnCancelar = document.createElement('button');
                 btnCancelar.innerText = "Cancelar Cita";
@@ -48,7 +51,7 @@ async function cargarMisCitas() {
                                 estado: "CANCELADA"
                             });
                             alert("Cita cancelada con éxito. El horario ha sido liberado.");
-                            cargarMisCitas(); // Recargamos la lista
+                            cargarMisCitas(user); // Recargamos la lista del usuario actual
                         } catch (error) {
                             console.error("Error al cancelar:", error);
                             alert("No se pudo cancelar la cita.");
@@ -75,4 +78,15 @@ async function cargarMisCitas() {
     }
 }
 
-cargarMisCitas();
+// Escuchar el estado de autenticacion antes de cargar las citas
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        cargarMisCitas(user);
+    } else {
+        mensajeEstado.className = "msg-error";
+        mensajeEstado.innerText = "Debes iniciar sesión para ver tus citas. Redirigiendo...";
+        setTimeout(() => {
+            window.location.href = "login.html";
+        }, 1500);
+    }
+});

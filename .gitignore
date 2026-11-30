@@ -1,0 +1,2 @@
+# Ignorar la configuracion real de Firebase en produccion/repositorio
+public/assets/js/firebase-config.js
